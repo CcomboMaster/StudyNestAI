@@ -879,52 +879,5 @@
       });
     })();
   </script>
-  <!-- StudyNest AI Integration Script -->
-<script>
-  document.addEventListener('DOMContentLoaded', () => {
-    const aiButton = document.getElementById('ai-btn');
-    const aiInput = document.getElementById('ai-prompt');
-    const aiOutput = document.getElementById('ai-output');
-
-    if (!aiButton || !aiInput) return;
-
-    aiButton.addEventListener('click', async () => {
-      const promptText = aiInput.value.trim();
-      if (!promptText) return;
-
-      if (aiOutput) {
-        aiOutput.innerText = "Thinking...";
-      }
-
-      try {
-        const response = await fetch('/.netlify/functions/ai', {
-          method: 'POST',
-          headers: {
-            'Content-Type': 'application/json'
-          },
-          body: JSON.stringify({ prompt: promptText })
-        });
-
-        const data = await response.json();
-
-        if (data.choices && data.choices[0]) {
-          const reply = data.choices[0].message.content;
-          if (aiOutput) {
-            aiOutput.innerText = reply;
-          }
-        } else {
-          if (aiOutput) {
-            aiOutput.innerText = "Received an unexpected response format.";
-          }
-        }
-      } catch (error) {
-        console.log("AI request failed:", error);
-        if (aiOutput) {
-          aiOutput.innerText = "Error connecting to AI.";
-        }
-      }
-    });
-  });
-</script>
 </body>
 </html>
