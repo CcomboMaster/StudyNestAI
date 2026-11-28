@@ -19,12 +19,12 @@ exports.handler = async function (event) {
     };
   }
 
-  const apiKey = process.env.OPENAI_API_KEY;
+  const apiKey = process.env.GROQ_API_KEY;
   if (!apiKey) {
     return {
       statusCode: 500,
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ error: 'OPENAI_API_KEY is not configured in Netlify environment variables.' }),
+      body: JSON.stringify({ error: 'GROQ_API_KEY is not configured in Netlify environment variables.' }),
     };
   }
 
@@ -41,14 +41,14 @@ exports.handler = async function (event) {
 
     const systemPrompt = `You are StudyNest's study assistant for Grade ${grade} students. Review the student's ${subject} notes and provide a clear, constructive analysis covering: 1) Key takeaways, 2) Any missing concepts or corrections, and 3) Quick revision tips or self-check questions.`;
 
-    const response = await fetch('https://api.openai.com/v1/chat/completions', {
+    const response = await fetch('https://api.groq.com/openai/v1/chat/completions', {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
         Authorization: `Bearer ${apiKey}`,
       },
       body: JSON.stringify({
-        model: 'gpt-4o-mini',
+        model: 'llama-3.1-8b-instant',
         messages: [
           { role: 'system', content: systemPrompt },
           { role: 'user', content: `Note Title: ${title}\nSubject: ${subject}\n\nNotes:\n${notes}` },
@@ -63,7 +63,7 @@ exports.handler = async function (event) {
       return {
         statusCode: response.status,
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ error: data.error?.message || 'OpenAI API request failed.' }),
+        body: JSON.stringify({ error: data.error?.message || 'Groq API request failed.' }),
       };
     }
 
