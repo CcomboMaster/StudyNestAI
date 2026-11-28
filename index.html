@@ -1,0 +1,930 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="theme-color" content="#f6f8f5" />
+  <title>StudyNest — Schoolwork, in one place</title>
+  <style>
+    :root {
+      --bg: #f5f7f4;
+      --surface: #ffffff;
+      --surface-soft: #eef4f0;
+      --ink: #20352f;
+      --muted: #7b8b84;
+      --line: #e7ede8;
+      --green: #337a61;
+      --green-dark: #255e4a;
+      --green-soft: #e4f1e9;
+      --blue-soft: #e9f0f7;
+      --blue: #527a9a;
+      --amber: #bd8134;
+      --amber-soft: #fff3df;
+      --red: #c84d4d;
+      --red-soft: #fff0ef;
+      --shadow: 0 10px 34px rgba(38, 63, 51, .06);
+      --radius: 20px;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      color: var(--ink);
+      background: var(--bg);
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      line-height: 1.45;
+    }
+    button, input, select, textarea { font: inherit; }
+    button { cursor: pointer; }
+    .app-shell { min-height: 100vh; display: grid; grid-template-columns: 244px minmax(0, 1fr); }
+    .sidebar {
+      background: #fff;
+      border-right: 1px solid var(--line);
+      padding: 28px 18px;
+      display: flex; flex-direction: column; gap: 28px;
+    }
+    .brand { display: flex; align-items: center; gap: 11px; padding: 0 10px; }
+    .brand-mark { width: 38px; height: 38px; border-radius: 13px; background: var(--green); display: grid; place-items: center; color: white; font-weight: 800; font-size: 19px; box-shadow: 0 7px 16px rgba(51,122,97,.2); }
+    .brand-name { font-weight: 800; letter-spacing: -.5px; font-size: 19px; }
+    .brand-sub { color: var(--muted); font-size: 11px; margin-top: 1px; }
+    .nav-label { padding: 0 12px; color: #9aa8a1; font-size: 10px; font-weight: 800; letter-spacing: 1.2px; text-transform: uppercase; margin-bottom: 8px; }
+    .nav-list { display: grid; gap: 5px; }
+    .nav-btn { border: 0; background: transparent; color: #71827a; text-align: left; width: 100%; padding: 12px 13px; border-radius: 13px; display: flex; gap: 12px; align-items: center; font-weight: 650; transition: .18s ease; }
+    .nav-btn:hover { background: #f6f9f6; color: var(--ink); }
+    .nav-btn.active { background: var(--green-soft); color: var(--green-dark); }
+    .nav-icon { width: 20px; text-align: center; font-size: 17px; }
+    .side-note { margin-top: auto; background: #f3f7f3; border-radius: 17px; padding: 16px; color: #5d766a; font-size: 12px; }
+    .side-note strong { display:block; color: var(--green-dark); font-size: 13px; margin-bottom: 5px; }
+    .main { min-width: 0; padding: 28px clamp(18px, 4vw, 52px) 46px; max-width: 1500px; width: 100%; margin: 0 auto; }
+    .topbar { display:flex; justify-content:space-between; align-items:center; gap:18px; margin-bottom: 26px; }
+    .date-line { color: var(--muted); font-size: 13px; font-weight: 600; }
+    .top-actions { display:flex; align-items:center; gap: 11px; }
+    .avatar { width: 38px; height: 38px; border-radius: 50%; background: #e4eee8; color: var(--green-dark); display:grid; place-items:center; font-weight:800; font-size:13px; }
+    .primary-btn { border:0; color:white; background: var(--green); padding: 12px 17px; border-radius: 13px; font-weight: 750; box-shadow: 0 6px 14px rgba(51,122,97,.16); transition: .18s ease; }
+    .primary-btn:hover { background: var(--green-dark); transform: translateY(-1px); }
+    .primary-btn .plus { font-size: 18px; vertical-align: -1px; margin-right: 5px; }
+    .hero { display:flex; justify-content:space-between; align-items:flex-end; gap:22px; margin-bottom: 23px; }
+    .eyebrow { color: var(--green); font-size: 11px; font-weight: 850; text-transform: uppercase; letter-spacing: 1.2px; margin-bottom: 8px; }
+    h1 { margin:0; font-size: clamp(27px, 3vw, 37px); line-height:1.12; letter-spacing:-1.2px; }
+    .hero p { margin:9px 0 0; color:var(--muted); font-size:14px; }
+    .calm-chip { background: var(--green-soft); color: var(--green-dark); border-radius: 999px; padding: 9px 13px; font-size:12px; font-weight:750; white-space:nowrap; }
+    .stats { display:grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap:14px; margin-bottom: 25px; }
+    .stat-card { background:var(--surface); border:1px solid var(--line); border-radius:17px; padding:17px 18px; box-shadow: 0 4px 18px rgba(38,63,51,.025); }
+    .stat-top { color:var(--muted); font-size:12px; font-weight:650; display:flex; align-items:center; gap:7px; }
+    .stat-value { font-size:27px; font-weight:800; letter-spacing:-.8px; margin-top:9px; }
+    .stat-hint { color:#99a69f; font-size:11px; margin-top:1px; }
+    .stat-dot { width:8px; height:8px; border-radius:50%; background:var(--green); }
+    .stat-dot.red { background:var(--red); }
+    .stat-dot.blue { background:#7698b2; }
+    .content-grid { display:grid; grid-template-columns:minmax(0, 1.55fr) minmax(275px, .85fr); gap:18px; align-items:start; }
+    .panel { background:var(--surface); border:1px solid var(--line); border-radius:var(--radius); box-shadow:var(--shadow); }
+    .panel-head { padding:20px 21px 15px; display:flex; justify-content:space-between; align-items:center; gap:12px; }
+    .panel-title { font-size:16px; font-weight:800; letter-spacing:-.3px; }
+    .panel-sub { color:var(--muted); font-size:11px; margin-top:3px; }
+    .text-btn { border:0; padding:7px 9px; border-radius:9px; color:var(--green); background:transparent; font-size:12px; font-weight:750; }
+    .text-btn:hover { background:var(--green-soft); }
+    .filter-row { padding:0 21px 13px; display:flex; align-items:center; gap:9px; flex-wrap:wrap; }
+    .select-control { border:1px solid var(--line); background:#fff; color:#566b60; border-radius:10px; padding:8px 30px 8px 10px; font-size:12px; outline:none; }
+    .task-list { padding:0 12px 12px; }
+    .task-item { display:flex; align-items:center; gap:12px; padding:13px 10px; border-top:1px solid #f0f3f0; border-radius:11px; transition:background .15s ease; }
+    .task-item:hover { background:#fafcfb; }
+    .task-item.urgent { background:linear-gradient(90deg, #fff7f6, #fff 75%); }
+    .task-item.overdue { background:linear-gradient(90deg, #fff0ef, #fff 78%); }
+    .check-btn { flex:0 0 22px; width:22px; height:22px; border:1.7px solid #cbd8d0; border-radius:7px; background:white; color:white; display:grid; place-items:center; padding:0; font-size:13px; }
+    .check-btn:hover { border-color:var(--green); }
+    .task-item.completed .check-btn { background:var(--green); border-color:var(--green); }
+    .task-copy { min-width:0; flex:1; }
+    .task-title { font-size:13px; font-weight:750; color:#31483e; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+    .task-item.completed .task-title { text-decoration:line-through; color:#9aa8a1; }
+    .task-meta { display:flex; flex-wrap:wrap; gap:7px; color:#96a39c; font-size:10px; margin-top:5px; }
+    .type-tag { color:#6e897a; background:#eff5f0; padding:2px 7px; border-radius:5px; font-weight:750; }
+    .due-label { white-space:nowrap; color:#809087; font-size:11px; font-weight:700; text-align:right; min-width:73px; }
+    .delete-btn { flex:0 0 30px; width:30px; height:30px; border:0; border-radius:9px; background:#fff4f3; color:#bf5b55; display:grid; place-items:center; padding:0; font-size:15px; }
+    .delete-btn:hover { background:#ffe6e3; color:#a83e38; }
+    .clear-done-btn { border:1px solid #f0d7d4; color:#b44e48; background:#fff8f7; border-radius:10px; padding:8px 10px; font-size:11px; font-weight:800; margin-left:auto; }
+    .clear-done-btn:hover:not(:disabled) { background:#fff0ee; }
+    .clear-done-btn:disabled { opacity:.45; cursor:not-allowed; }
+    .due-label.urgent-text { color:var(--red); }
+    .due-label.done-text { color:#91a198; }
+    .empty-state { padding:28px 15px 34px; text-align:center; color:var(--muted); font-size:13px; }
+    .empty-icon { width:45px; height:45px; border-radius:15px; display:grid; place-items:center; margin:0 auto 10px; background:var(--surface-soft); color:var(--green); font-size:21px; }
+    .empty-state strong { display:block; color:var(--ink); margin-bottom:4px; }
+    .subject-list { padding:0 17px 17px; display:grid; gap:8px; }
+    .subject-row { display:flex; align-items:center; gap:10px; border:1px solid var(--line); background:#fff; border-radius:13px; padding:11px 12px; text-align:left; width:100%; }
+    .subject-row:hover, .subject-row.selected { border-color:#c7ddcf; background:#f7fbf8; }
+    .subject-symbol { height:32px; width:32px; flex:0 0 32px; display:grid; place-items:center; background:var(--surface-soft); border-radius:10px; color:var(--green); font-size:13px; font-weight:800; }
+    .subject-name { font-size:12px; font-weight:750; flex:1; }
+    .subject-count { font-size:10px; color:#829187; background:#f1f4f1; padding:4px 7px; border-radius:999px; }
+    .focus-panel { margin-top:17px; padding:19px 20px; background:#edf4f7; border:1px solid #e3edf2; border-radius:var(--radius); }
+    .focus-icon { width:34px; height:34px; background:#dceaf1; border-radius:11px; display:grid; place-items:center; font-size:17px; margin-bottom:11px; }
+    .focus-panel strong { font-size:14px; display:block; }
+    .focus-panel p { color:#71838d; font-size:11px; margin:5px 0 13px; }
+    .soft-btn { border:0; color:#476a82; background:white; border-radius:10px; padding:9px 12px; font-size:11px; font-weight:800; }
+    .view { display:none; }
+    .view.active { display:block; }
+    .view-heading { display:flex; justify-content:space-between; align-items:flex-end; gap:15px; margin:2px 0 18px; }
+    .view-heading h2 { margin:0; font-size:23px; letter-spacing:-.6px; }
+    .view-heading p { margin:5px 0 0; color:var(--muted); font-size:13px; }
+    .wide-panel { max-width:900px; }
+    .subject-groups { padding:0 18px 18px; display:grid; gap:18px; }
+    .subject-group-title { display:flex; align-items:center; justify-content:space-between; padding:12px 3px 7px; font-size:13px; font-weight:800; border-bottom:1px solid var(--line); }
+    .subject-group-title span:last-child { color:#9aa79f; font-size:10px; font-weight:650; }
+    .ai-layout { display:grid; grid-template-columns:minmax(0, 1.25fr) minmax(230px, .75fr); gap:17px; max-width:980px; }
+    .ai-main { padding:22px; }
+    .ai-title-row { display:flex; align-items:center; gap:12px; margin-bottom:8px; }
+    .ai-orb { width:42px; height:42px; background:#e8eef7; color:#557a9c; border-radius:14px; display:grid; place-items:center; font-size:19px; }
+    .ai-main h2 { margin:0; font-size:19px; letter-spacing:-.5px; }
+    .ai-main > p { color:var(--muted); font-size:12px; margin:0 0 19px; }
+    .field-label { display:block; color:#5e7368; font-size:11px; font-weight:800; margin:14px 0 6px; }
+    .field { width:100%; border:1px solid #e1e9e3; border-radius:12px; padding:12px 13px; color:var(--ink); background:#fcfdfc; outline:none; font-size:13px; }
+    .field:focus { border-color:#9fc3ae; box-shadow:0 0 0 3px #e8f3ec; }
+    textarea.field { min-height:116px; resize:vertical; }
+    .ai-submit { margin-top:13px; width:100%; }
+    .ai-result { display:none; margin-top:16px; background:#f5f8f6; border:1px solid var(--line); border-radius:13px; padding:13px; color:#65786e; font-size:12px; white-space:pre-wrap; }
+    .ai-result.show { display:block; }
+    .ai-side { padding:19px; }
+    .ai-side h3 { font-size:13px; margin:0 0 12px; }
+    .prompt-chip { width:100%; text-align:left; border:1px solid var(--line); background:#fff; border-radius:11px; padding:10px 11px; color:#60746a; font-size:11px; margin-bottom:7px; }
+    .prompt-chip:hover { border-color:#b9d2c1; background:#f8fbf8; }
+    .notice { margin-top:15px; border-radius:12px; padding:12px; background:#fff5e5; color:#8d733e; font-size:10px; line-height:1.5; }
+    .overlay { position:fixed; inset:0; background:rgba(27,44,36,.34); display:none; align-items:center; justify-content:center; padding:16px; z-index:20; }
+    .overlay.open { display:flex; }
+    .modal { width:min(100%, 460px); background:#fff; border-radius:22px; box-shadow:0 24px 80px rgba(20,45,31,.2); padding:23px; max-height:92vh; overflow:auto; }
+    .modal-head { display:flex; justify-content:space-between; align-items:center; margin-bottom:5px; }
+    .modal h2 { margin:0; font-size:20px; letter-spacing:-.5px; }
+    .modal-sub { color:var(--muted); font-size:12px; margin-bottom:15px; }
+    .close-btn { width:32px; height:32px; border:0; border-radius:10px; background:#f3f6f3; color:#73847a; font-size:19px; }
+    .form-grid { display:grid; grid-template-columns:1fr 1fr; gap:0 11px; }
+    .form-grid .full { grid-column:1 / -1; }
+    .type-switch { display:grid; grid-template-columns:1fr 1fr; gap:8px; }
+    .type-option { position:relative; }
+    .type-option input { position:absolute; opacity:0; }
+    .type-option span { border:1px solid var(--line); padding:10px; border-radius:11px; display:block; text-align:center; font-size:12px; font-weight:750; color:#7c8c83; }
+    .type-option input:checked + span { background:var(--green-soft); border-color:#c5dfcf; color:var(--green-dark); }
+    .modal-actions { display:flex; gap:9px; margin-top:19px; }
+    .secondary-btn { border:1px solid var(--line); color:#718078; background:white; border-radius:12px; padding:12px 15px; font-weight:750; flex:1; }
+    .modal-actions .primary-btn { flex:1; }
+    .toast { position:fixed; left:50%; bottom:24px; transform:translate(-50%, 15px); opacity:0; pointer-events:none; background:#264e3e; color:#fff; border-radius:12px; padding:11px 16px; font-size:12px; box-shadow:var(--shadow); transition:.2s ease; z-index:40; }
+    .toast.show { opacity:1; transform:translate(-50%,0); }
+    .mobile-nav { display:none; }
+    @media (max-width: 950px) {
+      .app-shell { grid-template-columns: 205px minmax(0,1fr); }
+      .content-grid { grid-template-columns:minmax(0,1fr); }
+      .right-column { display:grid; grid-template-columns:1fr 1fr; gap:14px; }
+      .focus-panel { margin-top:0; }
+    }
+    @media (max-width: 700px) {
+      .app-shell { display:block; }
+      .sidebar { display:none; }
+      .main { padding:20px 15px 100px; }
+      .topbar { margin-bottom:22px; }
+      .top-actions .primary-btn { padding:10px 12px; font-size:12px; }
+      .top-actions .primary-btn .plus { margin-right:2px; }
+      .hero { align-items:flex-start; flex-direction:column; gap:12px; margin-bottom:18px; }
+      .hero p { max-width:300px; font-size:12px; }
+      .calm-chip { font-size:10px; }
+      .stats { gap:8px; margin-bottom:17px; }
+      .stat-card { padding:12px 11px; border-radius:14px; }
+      .stat-top { font-size:10px; gap:5px; }
+      .stat-value { font-size:22px; margin-top:7px; }
+      .stat-hint { font-size:9px; }
+      .content-grid { gap:13px; }
+      .panel-head { padding:17px 16px 13px; }
+      .filter-row { padding:0 16px 11px; }
+      .clear-done-btn { margin-left:0; }
+      .task-list { padding:0 9px 9px; }
+      .task-item { gap:9px; padding:12px 7px; }
+      .task-title { font-size:12px; }
+      .task-meta { font-size:9px; }
+      .due-label { min-width:59px; font-size:10px; }
+      .right-column { grid-template-columns:1fr; gap:12px; }
+      .subject-list { grid-template-columns:1fr 1fr; padding:0 13px 14px; gap:7px; }
+      .subject-row { padding:9px; gap:7px; }
+      .subject-symbol { width:28px; height:28px; flex-basis:28px; }
+      .subject-name { font-size:10px; }
+      .subject-count { font-size:9px; padding:3px 5px; }
+      .focus-panel { padding:16px; }
+      .mobile-nav { position:fixed; display:grid; grid-template-columns:repeat(4,1fr); bottom:0; left:0; right:0; z-index:10; background:rgba(255,255,255,.96); backdrop-filter:blur(14px); border-top:1px solid var(--line); padding:8px 7px max(8px, env(safe-area-inset-bottom)); }
+      .mobile-nav .nav-btn { flex-direction:column; justify-content:center; gap:3px; text-align:center; padding:7px 2px; font-size:9px; border-radius:11px; }
+      .mobile-nav .nav-icon { font-size:17px; }
+      .ai-layout { grid-template-columns:1fr; }
+      .ai-main, .ai-side { padding:17px; }
+      .view-heading h2 { font-size:21px; }
+    }
+    @media (max-width: 380px) {
+      .stats { grid-template-columns:repeat(3, minmax(0,1fr)); }
+      .stat-top { font-size:9px; }
+      .stat-hint { display:none; }
+      .due-label { min-width:52px; }
+    }
+
+    /* Notes workspace */
+    .notes-toolbar { display:flex; align-items:center; gap:9px; flex-wrap:wrap; margin-bottom:14px; }
+    .notes-toolbar .field { flex:1 1 210px; min-width:0; }
+    .notes-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:14px; }
+    .notes-grid > .empty-state { grid-column:1 / -1; }
+    .note-card { min-width:0; padding:17px; }
+    .note-card-head { display:flex; align-items:flex-start; justify-content:space-between; gap:10px; }
+    .note-card h3 { margin:0; font-size:14px; overflow-wrap:anywhere; }
+    .note-subject { color:var(--green-dark); background:var(--green-soft); border-radius:7px; padding:4px 7px; font-size:10px; font-weight:800; white-space:nowrap; }
+    .note-date { color:var(--muted); font-size:10px; margin-top:6px; }
+    .note-preview { color:var(--muted); font-size:12px; line-height:1.6; margin:12px 0; white-space:pre-wrap; overflow-wrap:anywhere; max-height:112px; overflow:hidden; }
+    .note-actions { display:flex; flex-wrap:wrap; gap:7px; border-top:1px solid var(--line); padding-top:11px; }
+    .note-action { border:1px solid var(--line); border-radius:9px; background:var(--surface); color:var(--muted); padding:7px 9px; font-size:10px; font-weight:800; }
+    .note-action:hover { background:var(--surface-soft); color:var(--ink); }
+    .note-action.analyse { background:var(--green-soft); color:var(--green-dark); border-color:transparent; }
+    .note-analysis { display:none; margin-top:11px; border-radius:11px; padding:11px; background:var(--surface-soft); color:var(--ink); font-size:11px; line-height:1.6; white-space:pre-wrap; overflow-wrap:anywhere; }
+    .note-analysis.show { display:block; }
+    .theme-picker { display:flex; align-items:center; gap:7px; }
+    .theme-picker label { color:var(--muted); font-size:11px; font-weight:750; }
+    .theme-picker .select-control { max-width:138px; }
+    .note-editor textarea.field { min-height:210px; }
+    .notes-hint { color:var(--muted); font-size:11px; line-height:1.5; margin:12px 0 0; }
+    @media (max-width:700px) {
+      .mobile-nav { grid-template-columns:repeat(5,1fr); }
+      .mobile-nav .nav-btn { font-size:8px; }
+      .top-actions { gap:7px; }
+      .theme-picker label { display:none; }
+      .theme-picker .select-control { max-width:112px; padding:8px 22px 8px 8px; font-size:10px; }
+      .notes-grid { grid-template-columns:1fr; }
+      .note-card { padding:15px; }
+    }
+
+    /* Theme palettes */
+    body[data-theme="ocean"] {
+      --bg:#f1f6f9; --surface:#ffffff; --surface-soft:#e8f1f6; --ink:#203746;
+      --muted:#718998; --line:#dce8ef; --green:#397d9c; --green-dark:#285e78;
+      --green-soft:#e0eff5; --blue-soft:#e4edf8; --blue:#527a9a;
+      --shadow:0 10px 34px rgba(36,67,86,.07);
+    }
+    body[data-theme="lavender"] {
+      --bg:#f6f3fa; --surface:#ffffff; --surface-soft:#f0eafa; --ink:#382f49;
+      --muted:#887e99; --line:#e9e1f0; --green:#8064a8; --green-dark:#624987;
+      --green-soft:#eee7f7; --blue-soft:#eeeafa; --blue:#78699b;
+      --shadow:0 10px 34px rgba(65,48,86,.07);
+    }
+    body[data-theme="dark"] {
+      --bg:#121b18; --surface:#1c2924; --surface-soft:#263831; --ink:#e6f0eb;
+      --muted:#a2b5aa; --line:#34483e; --green:#83c9a6; --green-dark:#a7e0c2;
+      --green-soft:#294637; --blue-soft:#293d49; --blue:#9bbbd0;
+      --red:#f18b83; --red-soft:#482e2c; --amber-soft:#473c2b;
+      --shadow:0 10px 34px rgba(0,0,0,.22);
+    }
+    body[data-theme] { background:var(--bg); color:var(--ink); }
+    body[data-theme] .sidebar,
+    body[data-theme] .mobile-nav,
+    body[data-theme] .stat-card,
+    body[data-theme] .panel,
+    body[data-theme] .modal { background:var(--surface); border-color:var(--line); }
+    body[data-theme] .nav-label,
+    body[data-theme] .nav-btn,
+    body[data-theme] .field-label,
+    body[data-theme] .task-meta,
+    body[data-theme] .date-line { color:var(--muted); }
+    body[data-theme] .nav-btn:hover,
+    body[data-theme] .subject-row:hover,
+    body[data-theme] .subject-row.selected,
+    body[data-theme] .task-item:hover { background:var(--surface-soft); }
+    body[data-theme] .side-note,
+    body[data-theme] .focus-panel,
+    body[data-theme] .ai-result,
+    body[data-theme] .note-analysis { background:var(--surface-soft); border-color:var(--line); color:var(--muted); }
+    body[data-theme] .side-note strong,
+    body[data-theme] .focus-panel strong,
+    body[data-theme] .task-title,
+    body[data-theme] .modal h2,
+    body[data-theme] .note-card h3 { color:var(--ink); }
+    body[data-theme] .select-control,
+    body[data-theme] .field,
+    body[data-theme] .subject-row,
+    body[data-theme] .prompt-chip,
+    body[data-theme] .note-action,
+    body[data-theme] .soft-btn,
+    body[data-theme] .secondary-btn { background:var(--surface); color:var(--ink); border-color:var(--line); }
+    body[data-theme] .field:focus { border-color:var(--green); box-shadow:0 0 0 3px var(--green-soft); }
+    body[data-theme] .task-item { border-top-color:var(--line); }
+    body[data-theme] .task-item.urgent,
+    body[data-theme] .task-item.overdue { background:var(--red-soft); }
+    body[data-theme] .check-btn { background:var(--surface); border-color:var(--line); }
+    body[data-theme] .type-tag,
+    body[data-theme] .subject-symbol,
+    body[data-theme] .note-subject { background:var(--green-soft); color:var(--green-dark); }
+    body[data-theme] .subject-count { background:var(--surface-soft); color:var(--muted); }
+    body[data-theme] .focus-icon { background:var(--blue-soft); color:var(--blue); }
+    body[data-theme] .focus-panel p { color:var(--muted); }
+    body[data-theme] .ai-orb { background:var(--blue-soft); color:var(--blue); }
+    body[data-theme] .close-btn { background:var(--surface-soft); color:var(--muted); }
+    body[data-theme] .type-option span { color:var(--muted); border-color:var(--line); }
+    body[data-theme] .type-option input:checked + span { background:var(--green-soft); color:var(--green-dark); border-color:var(--green); }
+    body[data-theme] .task-item.urgent .due-label,
+    body[data-theme] .task-item.overdue .due-label { color:var(--red); }
+    body[data-theme] .note-action.analyse { background:var(--green-soft); color:var(--green-dark); }
+    body[data-theme] .empty-state strong { color:var(--ink); }
+    body[data-theme="dark"] .primary-btn { color:#173328; }
+    body[data-theme] .empty-icon { background:var(--surface-soft); }
+
+
+    /* Additional palettes: deliberately distinct light and dark colour families. */
+    body[data-theme="sunset"] {
+      --bg:#fff1e9; --surface:#fffaf6; --surface-soft:#ffe6d9; --ink:#58382e;
+      --muted:#987467; --line:#f1d6c9; --green:#df795b; --green-dark:#a64e37;
+      --green-soft:#ffded1; --blue-soft:#e9eafa; --blue:#6979a8;
+      --red:#c64f48; --red-soft:#ffdfdc; --amber-soft:#fff0c8;
+      --shadow:0 10px 34px rgba(118,65,43,.08);
+    }
+    body[data-theme="rose"] {
+      --bg:#ffeff4; --surface:#fffafd; --surface-soft:#ffe2eb; --ink:#4c2938;
+      --muted:#956d7d; --line:#f1d5e0; --green:#c85f87; --green-dark:#963e65;
+      --green-soft:#f9dce7; --blue-soft:#e8e5f8; --blue:#7767a8;
+      --red:#c84e62; --red-soft:#ffdde3; --amber-soft:#fff0d4;
+      --shadow:0 10px 34px rgba(112,53,79,.08);
+    }
+    body[data-theme="sunshine"] {
+      --bg:#fff7d9; --surface:#fffdf3; --surface-soft:#fff0b8; --ink:#4d3d1d;
+      --muted:#91804d; --line:#eee1b3; --green:#ae841b; --green-dark:#79590a;
+      --green-soft:#f7edc0; --blue-soft:#e2eff7; --blue:#4f7e9a;
+      --red:#bd5142; --red-soft:#ffe1d8; --amber-soft:#ffedb5;
+      --shadow:0 10px 34px rgba(105,83,28,.08);
+    }
+    body[data-theme="dark-ocean"] {
+      --bg:#0b1624; --surface:#122337; --surface-soft:#1b3047; --ink:#e6f0fa;
+      --muted:#9db2c7; --line:#29415a; --green:#70c6e1; --green-dark:#afe9f7;
+      --green-soft:#1d4054; --blue-soft:#233a59; --blue:#9cc6fa;
+      --red:#ff8f91; --red-soft:#4b2938; --amber-soft:#493b27;
+      --shadow:0 12px 36px rgba(0,0,0,.28);
+    }
+    body[data-theme="dark-purple"] {
+      --bg:#171022; --surface:#241832; --surface-soft:#302143; --ink:#f0e8fa;
+      --muted:#b8a6c9; --line:#403052; --green:#c39be8; --green-dark:#e2c7ff;
+      --green-soft:#44305d; --blue-soft:#34315a; --blue:#b8b5ff;
+      --red:#ff969f; --red-soft:#512c42; --amber-soft:#4c3b2c;
+      --shadow:0 12px 36px rgba(0,0,0,.3);
+    }
+    body[data-theme="dark-rose"] {
+      --bg:#1d1118; --surface:#2b1b25; --surface-soft:#3a2632; --ink:#f7e9ef;
+      --muted:#c5a3b3; --line:#4d3442; --green:#e58aaa; --green-dark:#ffc2d6;
+      --green-soft:#4d2a3b; --blue-soft:#34304e; --blue:#c2b6ee;
+      --red:#ff969e; --red-soft:#542b35; --amber-soft:#4a382b;
+      --shadow:0 12px 36px rgba(0,0,0,.3);
+    }
+    body[data-theme="dark-slate"] {
+      --bg:#14191f; --surface:#202830; --surface-soft:#2b3641; --ink:#e8edf2;
+      --muted:#a4b0ba; --line:#384550; --green:#91b6c9; --green-dark:#c5e4f0;
+      --green-soft:#2c4652; --blue-soft:#293f57; --blue:#a9c9f0;
+      --red:#ff9991; --red-soft:#4a3030; --amber-soft:#4a402c;
+      --shadow:0 12px 36px rgba(0,0,0,.28);
+    }
+    body[data-theme="amoled"] {
+      --bg:#000000; --surface:#0b0b0d; --surface-soft:#17171a; --ink:#f4f4f5;
+      --muted:#a0a0a6; --line:#28282d; --green:#74d8b0; --green-dark:#a5f1d1;
+      --green-soft:#123528; --blue-soft:#172d3e; --blue:#91c9f6;
+      --red:#ff8e88; --red-soft:#3c2022; --amber-soft:#3b301c;
+      --shadow:0 12px 36px rgba(0,0,0,.5);
+    }
+
+    /* Make every surface, control and state follow the selected palette. */
+    body[data-theme] .brand-sub,
+    body[data-theme] .nav-label,
+    body[data-theme] .nav-btn,
+    body[data-theme] .field-label,
+    body[data-theme] .task-meta,
+    body[data-theme] .date-line,
+    body[data-theme] .stat-hint,
+    body[data-theme] .due-label,
+    body[data-theme] .note-date { color:var(--muted); }
+    body[data-theme] .nav-btn.active { background:var(--green-soft); color:var(--green-dark); }
+    body[data-theme] .nav-btn:hover { background:var(--surface-soft); color:var(--ink); }
+    body[data-theme] .brand-mark,
+    body[data-theme] .primary-btn { background:var(--green); }
+    body[data-theme] .primary-btn:hover { background:var(--green-dark); }
+    body[data-theme] .avatar { background:var(--green-soft); color:var(--green-dark); }
+    body[data-theme] .side-note { background:var(--surface-soft); color:var(--muted); }
+    body[data-theme] .side-note strong { color:var(--green-dark); }
+    body[data-theme] .task-title { color:var(--ink); }
+    body[data-theme] .task-item.completed .task-title { color:var(--muted); }
+    body[data-theme] .task-item { border-top-color:var(--line); }
+    body[data-theme] .task-item:hover { background:var(--surface-soft); }
+    body[data-theme] .task-item.urgent,
+    body[data-theme] .task-item.overdue { background:var(--red-soft); }
+    body[data-theme] .type-tag,
+    body[data-theme] .subject-symbol,
+    body[data-theme] .note-subject { background:var(--green-soft); color:var(--green-dark); }
+    body[data-theme] .check-btn { background:var(--surface); border-color:var(--line); }
+    body[data-theme] .check-btn:hover { border-color:var(--green); }
+    body[data-theme] .task-item.completed .check-btn { background:var(--green); border-color:var(--green); }
+    body[data-theme] .delete-btn { background:var(--red-soft); color:var(--red); }
+    body[data-theme] .clear-done-btn { border-color:var(--line); background:var(--red-soft); color:var(--red); }
+    body[data-theme] .clear-done-btn:hover:not(:disabled) { background:var(--red-soft); filter:brightness(.97); }
+    body[data-theme] .subject-count { background:var(--surface-soft); color:var(--muted); }
+    body[data-theme] .focus-panel { background:var(--blue-soft); border-color:var(--line); }
+    body[data-theme] .focus-icon { background:var(--surface); color:var(--blue); }
+    body[data-theme] .focus-panel p { color:var(--muted); }
+    body[data-theme] .soft-btn { background:var(--surface); color:var(--green-dark); }
+    body[data-theme] .ai-orb { background:var(--blue-soft); color:var(--blue); }
+    body[data-theme] .close-btn { background:var(--surface-soft); color:var(--muted); }
+    body[data-theme] .type-option span { color:var(--muted); border-color:var(--line); }
+    body[data-theme] .type-option input:checked + span { background:var(--green-soft); color:var(--green-dark); border-color:var(--green); }
+    body[data-theme] .task-item.urgent .due-label,
+    body[data-theme] .task-item.overdue .due-label { color:var(--red); }
+    body[data-theme] .note-action.analyse { background:var(--green-soft); color:var(--green-dark); }
+    body[data-theme] .empty-icon { background:var(--surface-soft); color:var(--green); }
+    body[data-theme] .mobile-nav { background:color-mix(in srgb, var(--surface) 94%, transparent); }
+    body[data-theme] .select-control,
+    body[data-theme] .field { color:var(--ink); }
+    body[data-theme="dark"] .primary-btn,
+    body[data-theme="dark-ocean"] .primary-btn,
+    body[data-theme="dark-purple"] .primary-btn,
+    body[data-theme="dark-rose"] .primary-btn,
+    body[data-theme="dark-slate"] .primary-btn,
+    body[data-theme="amoled"] .primary-btn { color:#10231c; }
+
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar">
+      <div class="brand">
+        <div class="brand-mark">S</div>
+        <div><div class="brand-name">StudyNest</div><div class="brand-sub">A calmer way to study</div></div>
+      </div>
+      <div>
+        <div class="nav-label">Workspace</div>
+        <nav class="nav-list" aria-label="Main navigation">
+          <button class="nav-btn active" data-view="dashboard"><span class="nav-icon">⌂</span> Overview</button>
+          <button class="nav-btn" data-view="all"><span class="nav-icon">▤</span> All tasks</button>
+          <button class="nav-btn" data-view="subjects"><span class="nav-icon">◫</span> By subject</button>
+          <button class="nav-btn" data-view="notes"><span class="nav-icon">▧</span> My notes</button>
+          <button class="nav-btn" data-view="ai"><span class="nav-icon">✧</span> Ask Study AI</button>
+        </nav>
+      </div>
+      <div class="side-note"><strong>One task at a time 🌱</strong>Small steps add up. Keep your list clear, then give yourself time to recharge.</div>
+    </aside>
+
+    <main class="main">
+      <div class="topbar">
+        <div class="date-line" id="todayLabel">Your study space</div>
+        <div class="top-actions">
+          <div class="theme-picker"><label for="themeSelect">Theme</label><select class="select-control" id="themeSelect" aria-label="Choose app theme">
+            <optgroup label="Light themes">
+              <option value="green">🌿 Calm Green</option>
+              <option value="ocean">🌊 Ocean Blue</option>
+              <option value="lavender">💜 Lavender</option>
+              <option value="sunset">🌅 Sunset Coral</option>
+              <option value="rose">🌸 Rose Garden</option>
+              <option value="sunshine">🌞 Golden Hour</option>
+            </optgroup>
+            <optgroup label="Dark themes">
+              <option value="dark">🌲 Midnight Forest</option>
+              <option value="dark-ocean">🌌 Deep Ocean</option>
+              <option value="dark-purple">🔮 Purple Dusk</option>
+              <option value="dark-rose">🌹 Burgundy Night</option>
+              <option value="dark-slate">🌑 Graphite</option>
+              <option value="amoled">⚫ True Black</option>
+            </optgroup>
+          </select></div>
+          <button class="primary-btn" id="openAdd"><span class="plus">＋</span> Add task</button>
+          <div class="avatar" aria-label="Student profile">11</div>
+        </div>
+      </div>
+
+      <section class="view active" id="view-dashboard">
+        <div class="hero">
+          <div><div class="eyebrow">Your study space</div><h1>Make room for what matters.</h1><p>Keep schoolwork organised, so your mind has a little more breathing room.</p></div>
+          <div class="calm-chip">✦ Progress, not perfection</div>
+        </div>
+        <div class="stats">
+          <div class="stat-card"><div class="stat-top"><span class="stat-dot"></span> Active tasks</div><div class="stat-value" id="activeCount">0</div><div class="stat-hint">Still on your list</div></div>
+          <div class="stat-card"><div class="stat-top"><span class="stat-dot red"></span> Due in 48 hours</div><div class="stat-value" id="urgentCount">0</div><div class="stat-hint">A little extra attention</div></div>
+          <div class="stat-card"><div class="stat-top"><span class="stat-dot blue"></span> Completed</div><div class="stat-value" id="doneCount">0</div><div class="stat-hint">Nice work — keep going</div></div>
+        </div>
+        <div class="content-grid">
+          <section class="panel">
+            <div class="panel-head"><div><div class="panel-title">Due soon</div><div class="panel-sub">Your next deadlines, in order</div></div><button class="text-btn" data-goto="all">See all tasks →</button></div>
+            <div class="filter-row"><select id="dashboardTypeFilter" class="select-control" aria-label="Filter due soon by task type"><option value="all">All types</option><option value="Assignment">Assignments</option><option value="Homework">Homework</option></select><select id="dashboardSubjectFilter" class="select-control" aria-label="Filter due soon by subject"><option value="all">All subjects</option></select><span style="font-size:10px;color:#a0aca5">Red = due within 48 hours</span></div>
+            <div class="task-list" id="dashboardTasks"></div>
+          </section>
+          <div class="right-column">
+            <section class="panel">
+              <div class="panel-head"><div><div class="panel-title">Your subjects</div><div class="panel-sub">Quickly find what you need</div></div><button class="text-btn" data-goto="subjects">View →</button></div>
+              <div class="subject-list" id="dashboardSubjects"></div>
+            </section>
+            <section class="focus-panel"><div class="focus-icon">☁</div><strong>Don’t forget your downtime</strong><p>A short break, a glass of water, or a good night’s sleep can help you come back fresher.</p><button class="soft-btn" id="openAIFromFocus">Need help with a topic?</button></section>
+          </div>
+        </div>
+      </section>
+
+      <section class="view" id="view-all">
+        <div class="view-heading"><div><h2>All tasks</h2><p>Everything you need to remember, in one place.</p></div><button class="primary-btn" id="openAdd2"><span class="plus">＋</span> Add task</button></div>
+        <section class="panel wide-panel"><div class="panel-head"><div><div class="panel-title">Your task list</div><div class="panel-sub">Sorted by nearest deadline</div></div><select id="allStatusFilter" class="select-control" aria-label="Filter tasks"><option value="active">Active tasks</option><option value="all">All tasks</option><option value="done">Completed</option></select></div><div class="filter-row"><select id="allTypeFilter" class="select-control" aria-label="Filter by task type"><option value="all">All types</option><option value="Assignment">Assignments</option><option value="Homework">Homework</option></select><select id="allSubjectFilter" class="select-control" aria-label="Filter by subject"><option value="all">All subjects</option></select><button class="clear-done-btn" id="deleteCompleted" type="button">Delete completed (0)</button></div><div class="task-list" id="allTasks"></div></section>
+      </section>
+
+      <section class="view" id="view-subjects">
+        <div class="view-heading"><div><h2>By subject</h2><p>See the work you have for each class.</p></div></div>
+        <section class="panel wide-panel"><div class="panel-head"><div><div class="panel-title">Subject overview</div><div class="panel-sub">Choose a subject to focus your list</div></div></div><div class="subject-groups" id="subjectGroups"></div></section>
+      </section>
+
+
+      <section class="view" id="view-notes">
+        <div class="view-heading"><div><h2>My notes</h2><p>Keep your class notes, reminders and ideas together.</p></div><button class="primary-btn" id="openAddNote"><span class="plus">＋</span> Add note</button></div>
+        <div class="notes-toolbar">
+          <input class="field" id="noteSearch" type="search" placeholder="Search your notes…" aria-label="Search notes">
+          <select class="select-control" id="noteSubjectFilter" aria-label="Filter notes by subject"><option value="all">All subjects</option></select>
+        </div>
+        <div class="notes-grid" id="notesGrid"></div>
+        <p class="notes-hint">Your notes are saved in this browser. An AI analysis is only sent when you choose “Analyse with AI”.</p>
+      </section>
+
+      <section class="view" id="view-ai">
+        <div class="view-heading"><div><h2>Ask Study AI</h2><p>Get a topic explained in a way that makes sense to you.</p></div></div>
+        <div class="ai-layout">
+          <section class="panel ai-main">
+            <div class="ai-title-row"><div class="ai-orb">✧</div><div><h2>What are you stuck on?</h2><div class="panel-sub">Ask a question, or tell me what you want to understand.</div></div></div>
+            <form id="aiForm">
+              <label class="field-label" for="aiSubject">Subject</label>
+              <select class="field" id="aiSubject"><option>Physics</option><option>Chemistry</option><option>Mathematics</option><option>Biology</option><option>English</option><option>Computer Science</option><option>Other</option></select>
+              <label class="field-label" for="aiQuestion">Your question</label>
+              <textarea class="field" id="aiQuestion" placeholder="For example: Can you explain Newton’s second law with a simple example?" required></textarea>
+              <button class="primary-btn ai-submit" type="submit">✧ Explain this topic</button>
+            </form>
+            <div class="ai-result" id="aiResult" role="status"></div>
+          </section>
+          <aside class="panel ai-side"><h3>Not sure what to ask?</h3><button class="prompt-chip" data-prompt="Explain this topic in simple words, then give me one everyday example.">“Explain it in simple words”</button><button class="prompt-chip" data-prompt="Teach me this step by step, assuming I am learning it for the first time.">“Teach me step by step”</button><button class="prompt-chip" data-prompt="Give me 3 practice questions on this topic, starting easy and getting harder. Do not show answers until I try.">“Give me practice questions”</button><button class="prompt-chip" data-prompt="Summarise the key ideas and formulas I should remember for a class test.">“Help me revise for a test”</button><div class="notice">AI connection is not enabled in this preview. Add a secure server endpoint at <strong>/api/explain</strong> to receive real AI explanations. Never put a private AI API key in this browser file.</div></aside>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <nav class="mobile-nav" aria-label="Mobile navigation">
+    <button class="nav-btn active" data-view="dashboard"><span class="nav-icon">⌂</span>Home</button>
+    <button class="nav-btn" data-view="all"><span class="nav-icon">▤</span>Tasks</button>
+    <button class="nav-btn" data-view="subjects"><span class="nav-icon">◫</span>Subjects</button>
+    <button class="nav-btn" data-view="notes"><span class="nav-icon">▧</span>Notes</button>
+    <button class="nav-btn" data-view="ai"><span class="nav-icon">✧</span>Ask AI</button>
+  </nav>
+
+  <div class="overlay" id="taskModal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <form class="modal" id="taskForm">
+      <div class="modal-head"><h2 id="modalTitle">Add a task</h2><button class="close-btn" type="button" id="closeModal" aria-label="Close">×</button></div>
+      <div class="modal-sub">Get it out of your head and onto your list.</div>
+      <div class="form-grid">
+        <div class="full"><label class="field-label">This is a…</label><div class="type-switch"><label class="type-option"><input type="radio" name="type" value="Assignment" checked><span>📄 Assignment</span></label><label class="type-option"><input type="radio" name="type" value="Homework"><span>✏️ Homework</span></label></div></div>
+        <div class="full"><label class="field-label" for="taskTitle">Title</label><input class="field" id="taskTitle" name="title" maxlength="90" placeholder="e.g. Exercise 5.2 — Questions 1–8" required></div>
+        <div><label class="field-label" for="taskSubject">Subject</label><input class="field" id="taskSubject" name="subject" list="subjectsList" placeholder="e.g. Physics" maxlength="35" required><datalist id="subjectsList"><option>Physics</option><option>Chemistry</option><option>Mathematics</option><option>Biology</option><option>English</option><option>Computer Science</option></datalist></div>
+        <div><label class="field-label" for="taskDue">Due date</label><input class="field" id="taskDue" name="due" type="date" required></div>
+      </div>
+      <div class="modal-actions"><button class="secondary-btn" type="button" id="cancelModal">Cancel</button><button class="primary-btn" type="submit">Save task</button></div>
+    </form>
+  </div>
+
+  <div class="overlay" id="noteModal" role="dialog" aria-modal="true" aria-labelledby="noteModalTitle">
+    <form class="modal note-editor" id="noteForm">
+      <div class="modal-head"><h2 id="noteModalTitle">Add a note</h2><button class="close-btn" type="button" id="closeNoteModal" aria-label="Close">×</button></div>
+      <div class="modal-sub">Write it down now. You can come back to it whenever you need.</div>
+      <input type="hidden" id="noteId">
+      <label class="field-label" for="noteTitle">Note title</label>
+      <input class="field" id="noteTitle" maxlength="90" placeholder="e.g. Laws of motion — quick revision" required>
+      <label class="field-label" for="noteSubject">Subject</label>
+      <input class="field" id="noteSubject" maxlength="35" list="noteSubjectsList" placeholder="e.g. Physics">
+      <datalist id="noteSubjectsList"><option>Physics</option><option>Chemistry</option><option>Mathematics</option><option>Biology</option><option>English</option><option>Computer Science</option><option>General</option></datalist>
+      <label class="field-label" for="noteContent">Your notes</label>
+      <textarea class="field" id="noteContent" maxlength="20000" placeholder="Write your notes here…" required></textarea>
+      <div class="modal-actions"><button class="secondary-btn" type="button" id="cancelNoteModal">Cancel</button><button class="primary-btn" type="submit">Save note</button></div>
+    </form>
+  </div>
+  <div class="toast" id="toast" role="status"></div>
+
+  <script>
+    (() => {
+      const STORAGE_KEY = 'studynest.tasks.v1';
+      const NOTES_STORAGE_KEY = 'studynest.notes.v1';
+      const THEME_STORAGE_KEY = 'studynest.theme.v1';
+      const $ = (s, root = document) => root.querySelector(s);
+      const $$ = (s, root = document) => [...root.querySelectorAll(s)];
+      let tasks = loadTasks();
+      let notes = loadNotes();
+      let activeSubject = 'all';
+      let toastTimer;
+
+      function loadTasks() {
+        try {
+          const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]');
+          if (Array.isArray(saved)) return saved;
+        } catch (_) {}
+        return [
+          { id: makeId(), type: 'Homework', title: 'Complete exercise 4.3 — Q1 to Q6', subject: 'Mathematics', due: addDays(1), done: false },
+          { id: makeId(), type: 'Assignment', title: 'Prepare notes on chemical bonding', subject: 'Chemistry', due: addDays(2), done: false },
+          { id: makeId(), type: 'Homework', title: 'Read chapter 7 and answer the questions', subject: 'Biology', due: addDays(4), done: false },
+          { id: makeId(), type: 'Assignment', title: 'Write a short analysis of the poem', subject: 'English', due: addDays(6), done: false },
+          { id: makeId(), type: 'Homework', title: 'Solve numericals from motion', subject: 'Physics', due: addDays(-1), done: true }
+        ];
+      }
+      function save() { localStorage.setItem(STORAGE_KEY, JSON.stringify(tasks)); }
+      function loadNotes() {
+        try {
+          const saved = JSON.parse(localStorage.getItem(NOTES_STORAGE_KEY) || '[]');
+          if (Array.isArray(saved)) return saved.filter(n => n && typeof n === 'object' && n.id && n.title && n.content);
+        } catch (_) {}
+        return [];
+      }
+      function saveNotes() { localStorage.setItem(NOTES_STORAGE_KEY, JSON.stringify(notes)); }
+      function applyTheme(theme, persist = true) {
+        const allowed = ['green','ocean','lavender','sunset','rose','sunshine','dark','dark-ocean','dark-purple','dark-rose','dark-slate','amoled'];
+        const chosen = allowed.includes(theme) ? theme : 'green';
+        document.body.dataset.theme = chosen;
+        $('#themeSelect').value = chosen;
+        const themeColors = {
+          green:'#f5f7f4', ocean:'#edf6fb', lavender:'#f4effb', sunset:'#fff1e9', rose:'#ffeff4', sunshine:'#fff7d9',
+          dark:'#121b18', 'dark-ocean':'#0b1624', 'dark-purple':'#171022', 'dark-rose':'#1d1118', 'dark-slate':'#14191f', amoled:'#000000'
+        };
+        document.querySelector('meta[name="theme-color"]').setAttribute('content', themeColors[chosen]);
+        if (persist) localStorage.setItem(THEME_STORAGE_KEY, chosen);
+      }
+      function formatNoteDate(value) {
+        const d = new Date(value || Date.now());
+        return Number.isNaN(d.getTime()) ? 'Saved note' : `Updated ${d.toLocaleDateString(undefined,{day:'numeric',month:'short',year:'numeric'})}`;
+      }
+      function renderNote(note) {
+        const excerpt = note.content.length > 360 ? note.content.slice(0,360).trimEnd() + '…' : note.content;
+        return `<article class="panel note-card" data-note-card="${escapeHTML(note.id)}">
+          <div class="note-card-head"><div><h3>${escapeHTML(note.title)}</h3><div class="note-date">${formatNoteDate(note.updatedAt || note.createdAt)}</div></div><span class="note-subject">${escapeHTML(note.subject || 'General')}</span></div>
+          <div class="note-preview">${escapeHTML(excerpt)}</div>
+          <div class="note-actions"><button class="note-action analyse" type="button" data-analyze-note="${escapeHTML(note.id)}">✧ Analyse with AI</button><button class="note-action" type="button" data-edit-note="${escapeHTML(note.id)}">Edit</button><button class="note-action" type="button" data-delete-note="${escapeHTML(note.id)}">Delete</button></div>
+          <div class="note-analysis" id="noteAnalysis-${escapeHTML(note.id)}" role="status"></div>
+        </article>`;
+      }
+      function renderNotes() {
+        const search = ($('#noteSearch').value || '').trim().toLowerCase();
+        const subject = $('#noteSubjectFilter').value;
+        const oldSubject = subject;
+        const noteSubjects = [...new Set(notes.map(n => (n.subject || 'General').trim()).filter(Boolean))].sort((a,b)=>a.localeCompare(b));
+        $('#noteSubjectFilter').innerHTML = '<option value="all">All subjects</option>' + noteSubjects.map(v=>`<option value="${escapeHTML(v)}">${escapeHTML(v)}</option>`).join('');
+        $('#noteSubjectFilter').value = noteSubjects.includes(oldSubject) ? oldSubject : 'all';
+        const filtered = [...notes].filter(n => {
+          const matchesSubject = $('#noteSubjectFilter').value === 'all' || (n.subject || 'General') === $('#noteSubjectFilter').value;
+          const haystack = `${n.title} ${n.subject || ''} ${n.content}`.toLowerCase();
+          return matchesSubject && (!search || haystack.includes(search));
+        }).sort((a,b)=>new Date(b.updatedAt || b.createdAt || 0)-new Date(a.updatedAt || a.createdAt || 0));
+        $('#notesGrid').innerHTML = filtered.length ? filtered.map(renderNote).join('') : emptyState(notes.length ? 'No matching notes' : 'Your notebook is empty', notes.length ? 'Try a different search or subject.' : 'Add your first note to keep useful ideas in one place.');
+      }
+
+      function makeId() { return Math.random().toString(36).slice(2, 10); }
+      function addDays(n) { const d = new Date(); d.setDate(d.getDate() + n); return toISODate(d); }
+      function toISODate(d) { const y=d.getFullYear(), m=String(d.getMonth()+1).padStart(2,'0'), day=String(d.getDate()).padStart(2,'0'); return `${y}-${m}-${day}`; }
+      function dueTime(task) { return new Date(`${task.due}T23:59:59`); }
+      function hoursUntil(task) { return (dueTime(task).getTime() - Date.now()) / 3600000; }
+      function isUrgent(task) { return !task.done && hoursUntil(task) <= 48; }
+      function isOverdue(task) { return !task.done && hoursUntil(task) < 0; }
+      function dateLabel(dateStr) { const d = new Date(`${dateStr}T12:00:00`); return d.toLocaleDateString(undefined, { day:'numeric', month:'short' }); }
+      function dueText(task) {
+        if (task.done) return 'Done';
+        const h = hoursUntil(task);
+        if (h < 0) return 'Overdue';
+        if (h <= 24) return 'Due today';
+        if (h <= 48) return 'Due tomorrow';
+        const d0 = new Date(); d0.setHours(0,0,0,0);
+        const d1 = new Date(`${task.due}T00:00:00`);
+        const days = Math.round((d1-d0)/86400000);
+        return days === 2 ? 'In 2 days' : dateLabel(task.due);
+      }
+      function sorted(list) { return [...list].sort((a,b) => dueTime(a)-dueTime(b)); }
+      function subjects() { return [...new Set(tasks.map(t => t.subject.trim()).filter(Boolean))].sort((a,b)=>a.localeCompare(b)); }
+      function escapeHTML(s) { return String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+      function renderTask(task) {
+        const state = task.done ? 'completed' : (isOverdue(task) ? 'overdue' : (isUrgent(task) ? 'urgent' : ''));
+        const dueClass = task.done ? 'done-text' : (isUrgent(task) ? 'urgent-text' : '');
+        return `<div class="task-item ${state}" data-id="${escapeHTML(task.id)}">
+          <button class="check-btn" aria-label="${task.done ? 'Mark as not done' : 'Mark as done'}" title="${task.done ? 'Mark as not done' : 'Mark as done'}">${task.done ? '✓' : ''}</button>
+          <div class="task-copy"><div class="task-title">${escapeHTML(task.title)}</div><div class="task-meta"><span>${escapeHTML(task.subject)}</span><span>·</span><span class="type-tag">${escapeHTML(task.type)}</span></div></div>
+          <div class="due-label ${dueClass}">${dueText(task)}<br><span style="font-size:9px;font-weight:550;color:#a1ada6">${dateLabel(task.due)}</span></div>
+          ${task.done ? '<button class="delete-btn" type="button" aria-label="Delete completed task" title="Delete completed task">✕</button>' : ''}
+        </div>`;
+      }
+      function emptyState(title, copy) { return `<div class="empty-state"><div class="empty-icon">✦</div><strong>${title}</strong>${copy}</div>`; }
+      function taskRows(list, emptyTitle, emptyCopy) { return list.length ? sorted(list).map(renderTask).join('') : emptyState(emptyTitle, emptyCopy); }
+      function renderSubjectOptions() {
+        const opts = '<option value="all">All subjects</option>' + subjects().map(s=>`<option value="${escapeHTML(s)}">${escapeHTML(s)}</option>`).join('');
+        ['#dashboardSubjectFilter','#allSubjectFilter'].forEach(sel => { const el=$(sel), old=el.value; el.innerHTML=opts; el.value=subjects().includes(old) ? old : 'all'; });
+      }
+      function renderDashboard() {
+        const active = tasks.filter(t=>!t.done), done = tasks.filter(t=>t.done), urgent = active.filter(isUrgent);
+        $('#activeCount').textContent = active.length;
+        $('#urgentCount').textContent = urgent.length;
+        $('#doneCount').textContent = done.length;
+        const filter=$('#dashboardSubjectFilter').value, typeFilter=$('#dashboardTypeFilter').value;
+        const dueList=sorted(active.filter(t=>(filter==='all'||t.subject===filter) && (typeFilter==='all'||t.type===typeFilter))).slice(0,7);
+        $('#dashboardTasks').innerHTML = taskRows(dueList, 'You’re all caught up!', 'Add a homework or assignment whenever one comes up.');
+        const subs=subjects();
+        $('#dashboardSubjects').innerHTML = subs.length ? subs.slice(0,6).map(s=>{
+          const count=active.filter(t=>t.subject===s).length;
+          return `<button class="subject-row" data-subject="${escapeHTML(s)}"><span class="subject-symbol">${escapeHTML(s.slice(0,1).toUpperCase())}</span><span class="subject-name">${escapeHTML(s)}</span><span class="subject-count">${count} left</span></button>`;
+        }).join('') : emptyState('No subjects yet','Add a task to see subjects here.');
+      }
+      function renderAll() {
+        const status=$('#allStatusFilter').value, subject=$('#allSubjectFilter').value, type=$('#allTypeFilter').value;
+        let list=tasks.filter(t=>(status==='all'||(status==='done'?t.done:!t.done)) && (subject==='all'||t.subject===subject) && (type==='all'||t.type===type));
+        $('#allTasks').innerHTML = taskRows(list, status==='done'?'Nothing completed yet':'No tasks here', 'Try another filter or add a task to your list.');
+        const doneCount=tasks.filter(t=>t.done).length, clearButton=$('#deleteCompleted');
+        clearButton.textContent=`Delete completed (${doneCount})`;
+        clearButton.disabled=doneCount===0;
+      }
+      function renderSubjects() {
+        const subs=subjects();
+        $('#subjectGroups').innerHTML = subs.length ? subs.map(s=>{
+          const list=sorted(tasks.filter(t=>t.subject===s && !t.done));
+          const done=tasks.filter(t=>t.subject===s && t.done).length;
+          return `<section><div class="subject-group-title"><span>${escapeHTML(s)}</span><span>${list.length} active · ${done} done</span></div><div class="task-list">${taskRows(list, 'Nothing pending', 'You’re clear in this subject.')}</div></section>`;
+        }).join('') : emptyState('No subjects yet','Add your first assignment or homework to get started.');
+      }
+      function render() { renderSubjectOptions(); renderDashboard(); renderAll(); renderSubjects(); renderNotes(); }
+      function showToast(msg) { const t=$('#toast'); t.textContent=msg; t.classList.add('show'); clearTimeout(toastTimer); toastTimer=setTimeout(()=>t.classList.remove('show'),2300); }
+      function navigate(view) {
+        $$('.view').forEach(v=>v.classList.toggle('active',v.id===`view-${view}`));
+        $$('[data-view]').forEach(b=>b.classList.toggle('active',b.dataset.view===view));
+        if(view==='dashboard') renderDashboard(); if(view==='all') renderAll(); if(view==='subjects') renderSubjects(); if(view==='notes') renderNotes();
+        window.scrollTo({top:0,behavior:'smooth'});
+      }
+      function openModal() { $('#taskModal').classList.add('open'); $('#taskTitle').focus(); }
+      function closeModal() { $('#taskModal').classList.remove('open'); $('#taskForm').reset(); $('#taskDue').value=addDays(1); }
+      function openNoteModal(note = null) {
+        $('#noteForm').reset();
+        $('#noteId').value = note ? note.id : '';
+        $('#noteTitle').value = note ? note.title : '';
+        $('#noteSubject').value = note ? (note.subject || '') : '';
+        $('#noteContent').value = note ? note.content : '';
+        $('#noteModalTitle').textContent = note ? 'Edit note' : 'Add a note';
+        $('#noteModal').classList.add('open');
+        $('#noteTitle').focus();
+      }
+      function closeNoteModal() { $('#noteModal').classList.remove('open'); $('#noteForm').reset(); }
+      async function analyseNote(note) {
+        const output = $(`#noteAnalysis-${CSS.escape(note.id)}`);
+        if (!output) return;
+        output.classList.add('show');
+        output.textContent = 'Reading your notes and preparing an analysis…';
+        const button = $(`[data-analyze-note="${CSS.escape(note.id)}"]`);
+        if (button) { button.disabled = true; button.textContent = 'Analysing…'; }
+        try {
+          const response = await fetch('/api/analyze-notes', {
+            method:'POST', headers:{'Content-Type':'application/json'},
+            body:JSON.stringify({title:note.title,subject:note.subject || 'General',notes:note.content,grade:'11'})
+          });
+          if (!response.ok) throw new Error('AI notes endpoint is not available');
+          const payload = await response.json();
+          output.textContent = payload.analysis || payload.summary || payload.answer || 'The assistant returned an empty analysis.';
+        } catch (_) {
+          output.textContent = 'AI notes analysis is not connected in this preview yet. Connect a secure backend endpoint at /api/analyze-notes. It should accept { title, subject, notes, grade } and return { analysis }. Your note is saved safely in this browser; it is only sent to the AI service when you press Analyse with AI.';
+        } finally {
+          if (button) { button.disabled = false; button.textContent = '✧ Analyse with AI'; }
+        }
+      }
+
+      $('#todayLabel').textContent = new Date().toLocaleDateString(undefined,{weekday:'long',day:'numeric',month:'long',year:'numeric'});
+      applyTheme(localStorage.getItem(THEME_STORAGE_KEY) || 'green', false);
+      $('#taskDue').min = addDays(0); $('#taskDue').value=addDays(1);
+      render();
+
+      document.addEventListener('click', e => {
+        const nav=e.target.closest('[data-view]'); if(nav) navigate(nav.dataset.view);
+        const goto=e.target.closest('[data-goto]'); if(goto) navigate(goto.dataset.goto);
+        const add=e.target.closest('#openAdd, #openAdd2'); if(add) openModal();
+        if(e.target.closest('#openAddNote')) openNoteModal();
+        if(e.target.closest('#closeNoteModal, #cancelNoteModal')) closeNoteModal();
+        if(e.target.id==='noteModal') closeNoteModal();
+        const editNoteButton=e.target.closest('[data-edit-note]');
+        if(editNoteButton) { const note=notes.find(n=>n.id===editNoteButton.dataset.editNote); if(note) openNoteModal(note); }
+        const deleteNoteButton=e.target.closest('[data-delete-note]');
+        if(deleteNoteButton) {
+          const note=notes.find(n=>n.id===deleteNoteButton.dataset.deleteNote);
+          if(note && window.confirm(`Delete “${note.title}”? This cannot be undone.`)) {
+            notes=notes.filter(n=>n.id!==note.id); saveNotes(); renderNotes(); showToast('Note deleted.');
+          }
+          return;
+        }
+        const analyseButton=e.target.closest('[data-analyze-note]');
+        if(analyseButton) { const note=notes.find(n=>n.id===analyseButton.dataset.analyzeNote); if(note) analyseNote(note); return; }
+        if(e.target.closest('#closeModal, #cancelModal')) closeModal();
+        if(e.target.id==='taskModal') closeModal();
+        const deleteButton=e.target.closest('.delete-btn');
+        if(deleteButton) {
+          const row=deleteButton.closest('.task-item'), task=tasks.find(t=>t.id===row.dataset.id);
+          if(task && task.done && window.confirm(`Delete “${task.title}”? This cannot be undone.`)) {
+            tasks=tasks.filter(t=>t.id!==task.id); save(); render(); showToast('Completed task deleted.');
+          }
+          return;
+        }
+        const check=e.target.closest('.check-btn');
+        if(check) {
+          const row=check.closest('.task-item'), task=tasks.find(t=>t.id===row.dataset.id);
+          if(task) { task.done=!task.done; save(); render(); showToast(task.done?'Task completed — nice work!':'Task moved back to your list.'); }
+        }
+        const subject=e.target.closest('[data-subject]');
+        if(subject) { activeSubject=subject.dataset.subject; $('#allSubjectFilter').value=activeSubject; navigate('all'); renderAll(); }
+        const chip=e.target.closest('[data-prompt]');
+        if(chip) { $('#aiQuestion').value=chip.dataset.prompt; $('#aiQuestion').focus(); }
+      });
+      $('#dashboardSubjectFilter').addEventListener('change',renderDashboard);
+      $('#dashboardTypeFilter').addEventListener('change',renderDashboard);
+      $('#allSubjectFilter').addEventListener('change',renderAll);
+      $('#allTypeFilter').addEventListener('change',renderAll);
+      $('#allStatusFilter').addEventListener('change',renderAll);
+      $('#deleteCompleted').addEventListener('click',()=>{
+        const count=tasks.filter(t=>t.done).length;
+        if(!count) return;
+        if(!window.confirm(`Delete all ${count} completed ${count===1?'task':'tasks'}? This cannot be undone.`)) return;
+        tasks=tasks.filter(t=>!t.done); save(); render(); showToast(`Deleted ${count} completed ${count===1?'task':'tasks'}.`);
+      });
+      $('#openAIFromFocus').addEventListener('click',()=>navigate('ai'));
+      $('#themeSelect').addEventListener('change', e=>{ applyTheme(e.target.value); showToast('Theme updated.'); });
+      $('#noteSearch').addEventListener('input', renderNotes);
+      $('#noteSubjectFilter').addEventListener('change', renderNotes);
+      $('#noteForm').addEventListener('submit', e=>{
+        e.preventDefault();
+        const id=$('#noteId').value;
+        const title=$('#noteTitle').value.trim();
+        const subject=$('#noteSubject').value.trim() || 'General';
+        const content=$('#noteContent').value.trim();
+        if(!title || !content) return;
+        const existing=notes.find(n=>n.id===id);
+        const now=new Date().toISOString();
+        if(existing) {
+          existing.title=title; existing.subject=subject; existing.content=content; existing.updatedAt=now;
+        } else {
+          notes.push({id:makeId(),title,subject,content,createdAt:now,updatedAt:now});
+        }
+        saveNotes(); renderNotes(); closeNoteModal(); showToast(existing?'Note updated.':'Note saved.');
+      });
+      $('#taskForm').addEventListener('submit', e=>{
+        e.preventDefault(); const data=new FormData(e.currentTarget);
+        const task={id:makeId(),type:data.get('type'),title:String(data.get('title')).trim(),subject:String(data.get('subject')).trim(),due:String(data.get('due')),done:false};
+        if(!task.title||!task.subject||!task.due) return;
+        tasks.push(task); save(); render(); closeModal(); showToast('Added to your task list.');
+      });
+      $('#aiForm').addEventListener('submit', async e=>{
+        e.preventDefault();
+        const subject=$('#aiSubject').value, question=$('#aiQuestion').value.trim(), result=$('#aiResult');
+        if(!question) return;
+        result.classList.add('show'); result.textContent='Connecting to your study assistant…';
+        try {
+          const response=await fetch('/api/explain',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({subject,question,grade:'11'})});
+          if(!response.ok) throw new Error('AI endpoint is not available');
+          const payload=await response.json();
+          result.textContent=payload.explanation || payload.answer || 'The assistant returned an empty response.';
+        } catch (_) {
+          result.textContent='Your question is ready, but the AI service is not connected in this preview. To enable real explanations, connect a secure backend endpoint at /api/explain. The backend should accept { subject, question, grade } and return { explanation }. Your question: “'+question+'”';
+        }
+      });
+      window.addEventListener('storage', e=>{
+        if(e.key===STORAGE_KEY){tasks=loadTasks();render();}
+        if(e.key===NOTES_STORAGE_KEY){notes=loadNotes();renderNotes();}
+        if(e.key===THEME_STORAGE_KEY) applyTheme(localStorage.getItem(THEME_STORAGE_KEY) || 'green', false);
+      });
+    })();
+  </script>
+  <!-- StudyNest AI Integration Script -->
+<script>
+  document.addEventListener('DOMContentLoaded', () => {
+    const aiButton = document.getElementById('ai-btn');
+    const aiInput = document.getElementById('ai-prompt');
+    const aiOutput = document.getElementById('ai-output');
+
+    if (!aiButton || !aiInput) return;
+
+    aiButton.addEventListener('click', async () => {
+      const promptText = aiInput.value.trim();
+      if (!promptText) return;
+
+      if (aiOutput) {
+        aiOutput.innerText = "Thinking...";
+      }
+
+      try {
+        const response = await fetch('/.netlify/functions/ai', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json'
+          },
+          body: JSON.stringify({ prompt: promptText })
+        });
+
+        const data = await response.json();
+
+        if (data.choices && data.choices[0]) {
+          const reply = data.choices[0].message.content;
+          if (aiOutput) {
+            aiOutput.innerText = reply;
+          }
+        } else {
+          if (aiOutput) {
+            aiOutput.innerText = "Received an unexpected response format.";
+          }
+        }
+      } catch (error) {
+        console.log("AI request failed:", error);
+        if (aiOutput) {
+          aiOutput.innerText = "Error connecting to AI.";
+        }
+      }
+    });
+  });
+</script>
+</body>
+</html>
